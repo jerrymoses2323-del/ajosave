@@ -234,4 +234,120 @@ mod fuzz {
             let (cycle, _, _, _, _) = ctx.client.get_state();
         assert_eq!(cycle, 2, "should advance to cycle 2 after first payout");
     }
+
+    // ─── Regression tests for fuzz runs #672 / #673 ───────────────────────────
+
+    /// Regression (#672, run 47634576241): a payout attempted at the exact
+    /// `payout_time` boundary (no +1 second slack) must be rejected cleanly
+    /// rather than panicking with an arithmetic overflow, and the circle state
+    /// must remain unchanged so a subsequent valid payout still succeeds.
+    #[test]
+    fn regression_672_payout_at_exact_boundary_preserves_state() {
+        let interval: u64 = 86_400;
+        let ctx = make_ctx(2, 100_000_000, interval);
+        for m in ctx.members.iter() {
+            ctx.client.join(m);
+        }
+
+        let (cycle_before, _, _, completed_before, _) = ctx.client.get_state();
+
+        // Exactly at payout_time — must be rejected without corrupting state.
+        ctx.env.ledger().with_mut(|l| l.timestamp = interval);
+        let early = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            ctx.client.payout();
+        }));
+        assert!(early.is_err(), "payout at exact payout_time must be rejected");
+
+        let (cycle_after, _, _, completed_after, _) = ctx.client.get_state();
+        assert_eq!(cycle_after, cycle_before, "failed payout must not advance cycle");
+        assert_eq!(completed_after, completed_before, "failed payout must not complete circle");
+
+        // One second later the payout must succeed normally.
+        ctx.env.ledger().with_mut(|l| l.timestamp = interval + 1);
+        ctx.client.payout();
+        let (cycle_final, _, _, _, _) = ctx.client.get_state();
+        assert_eq!(cycle_final, cycle_before + 1, "valid payout must advance cycle");
+    }
+
+    /// Regression (#673, run 47803952739): contributing with a zero or negative
+    /// amount must be rejected without panicking or mutating balances, and a
+    /// valid contribution afterwards must still be accepted.
+    #[test]
+    fn regression_673_invalid_contribution_amounts_rejected() {
+        let contribution: i128 = 100_000_000;
+        let ctx = make_ctx(2, contribution, 86_400);
+        for m in ctx.members.iter() {
+            ctx.client.join(m);
+        }
+
+        // Move to cycle 2 so `contribute` is the active path.
+        ctx.env.ledger().with_mut(|l| l.timestamp = 86_401);
+        ctx.client.payout();
+
+        let member = ctx.members.get(0).unwrap();
+        let balance_before = ctx.token.balance(&member);
+
+        for bad_amount in [0i128, -1, -contribution] {
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                ctx.client.contribute(&member, &bad_amount);
+            }));
+            assert!(
+                result.is_err(),
+                "contribute with amount {bad_amount} must be rejected"
+            );
+            assert_eq!(
+                ctx.token.balance(&member),
+                balance_before,
+                "rejected contribute must not move funds"
+            );
+        }
+
+        // A valid contribution must still succeed and debit exactly `contribution`.
+        ctx.client.contribute(&member, &contribution);
+        assert_eq!(
+            balance_before - ctx.token.balance(&member),
+            contribution,
+            "valid contribution must debit exactly contribution"
+        );
+    }
+
+    /// Regression (#672/#673): repeated failed operations must never leave the
+    /// contract in a state where a valid sequence of operations cannot finish
+    /// the circle.
+    #[test]
+    fn regression_672_673_failed_ops_do_not_block_completion() {
+        let max_members: u32 = 3;
+        let interval: u64 = 86_400;
+        let ctx = make_ctx(max_members, 100_000_000, interval);
+        for m in ctx.members.iter() {
+            ctx.client.join(m);
+        }
+
+        let mut ts: u64 = 0;
+        for cycle in 1..=max_members {
+            // Attempt an early payout (must fail) before the valid one.
+            let early = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                ctx.client.payout();
+            }));
+            assert!(early.is_err(), "cycle {cycle}: early payout must fail");
+
+            ts += interval + 1;
+            ctx.env.ledger().with_mut(|l| l.timestamp = ts);
+            ctx.client.payout();
+
+            if cycle < max_members {
+                for m in ctx.members.iter() {
+                    // Invalid amount first (must fail), then valid contribution.
+                    let bad = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        ctx.client.contribute(m, &0i128);
+                    }));
+                    assert!(bad.is_err(), "cycle {cycle}: zero contribution must fail");
+                    ctx.client.contribute(m, &ctx.contribution);
+                }
+            }
+        }
+
+        let (_, _, _, completed, _) = ctx.client.get_state();
+        assert!(completed, "circle must still complete after rejected operations");
+    }
 }

@@ -87,6 +87,198 @@ pub enum Error {
     InvalidCycleInterval = 3,
     /// `pause` was not approved by enough multi-sig pause signers.
     InsufficientApprovals = 4,
+    /// The recipient's balance did not increase by exactly the payout pot.
+    PayoutAmountMismatch = 5,
+    /// A payout was attempted while another payout was in progress.
+    PayoutInProgress = 6,
+    /// The circle has already completed.
+    CircleCompleted = 7,
+    /// The circle has not started yet.
+    CircleNotStarted = 8,
+    /// The caller is not a member of this circle.
+    NotAMember = 9,
+    /// The member is suspended and cannot contribute.
+    MemberSuspended = 10,
+    /// The member has already contributed for the current cycle.
+    AlreadyContributed = 11,
+    /// The payout time for the current cycle has not been reached.
+    PayoutTimeNotReached = 12,
+    /// The circle is already full.
+    CircleFull = 13,
+    /// The address is already a member of this circle.
+    AlreadyMember = 14,
+    /// The circle has already started.
+    CircleAlreadyStarted = 15,
+    /// The contribution amount does not match the required amount.
+    InvalidContributionAmount = 16,
+    /// The payout pot could not be represented (arithmetic overflow).
+    PotOverflow = 17,
+    /// The payout recipient could not be resolved from the payout order.
+    InvalidPayoutRecipient = 18,
+    /// The payout multisig approval is missing, expired, or insufficient.
+    MultisigApprovalRequired = 19,
+    /// The member is not suspended and cannot be reinstated.
+    MemberNotSuspended = 20,
+    /// The member has no unpaid missed contributions to settle.
+    NoUnpaidMissedContributions = 21,
+    /// A reinstatement payment could not be represented (arithmetic overflow).
+    ReinstatementOverflow = 22,
+    /// The member's token balance is insufficient to cover the reinstatement payment.
+    InsufficientBalance = 23,
+    /// The payout order is not a valid permutation of member indices.
+    InvalidPayoutOrder = 24,
+    /// The payout order length does not equal `max_members`.
+    InvalidPayoutOrderLength = 25,
+    /// The payout order contains a duplicate index.
+    DuplicatePayoutOrderIndex = 26,
+    /// The payout order contains an index out of range.
+    PayoutOrderIndexOutOfRange = 27,
+    /// The circle is not initialized.
+    NotInitialized = 28,
+    /// The circle is already initialized.
+    AlreadyInitialized = 29,
+    /// The token issuer does not match the expected issuer.
+    TokenIssuerMismatch = 30,
+    /// The token contract did not respond to a standard SEP-41 read.
+    InvalidTokenContract = 31,
+    /// The next payout time could not be represented (arithmetic overflow).
+    ScheduleOverflow = 32,
+    /// The approval expiry could not be represented (arithmetic overflow).
+    ApprovalExpiryOverflow = 33,
+    /// The payout approval has already been given by this signer.
+    AlreadyApproved = 34,
+    /// The signer is not a configured payout signer.
+    NotAPayoutSigner = 35,
+    /// The payout multisig policy has not been configured.
+    MultisigNotConfigured = 36,
+    /// The payout multisig policy is invalid.
+    InvalidMultisigConfig = 37,
+    /// The circle is already paused.
+    AlreadyPaused = 38,
+    /// The guardian has not been set.
+    GuardianNotSet = 39,
+    /// The approver is not a configured pause signer.
+    NotAPauseSigner = 40,
+    /// The same approver was supplied more than once.
+    DuplicateApprover = 41,
+    /// The pause signer configuration is invalid.
+    InvalidPauseSignerConfig = 42,
+    /// The TTL configuration is invalid.
+    InvalidTtlConfig = 43,
+    /// The missed-contribution policy is invalid.
+    InvalidMissedPolicy = 44,
+    /// The admin and token addresses must differ.
+    AdminEqualsToken = 45,
+    /// The admin cannot be the contract itself.
+    AdminIsContract = 46,
+    /// The token cannot be the contract itself.
+    TokenIsContract = 47,
+    /// `max_members` is outside the supported range.
+    InvalidMaxMembers = 48,
+    /// `contribution_amount` must be positive.
+    InvalidContributionAmountValue = 49,
+    /// `contribution_amount * max_members` overflows.
+    ContributionAmountTooLarge = 50,
+    /// A pending admin proposal does not exist.
+    NoPendingAdmin = 51,
+    /// Admin rotation is blocked while an upgrade is pending.
+    AdminChangeBlockedByUpgrade = 52,
+    /// No upgrade has been proposed.
+    NoPendingUpgrade = 53,
+    /// The supplied WASM hash does not match the pending proposal.
+    UpgradeHashMismatch = 54,
+    /// The upgrade timelock has not elapsed.
+    UpgradeTimelockNotElapsed = 55,
+    /// The upgrade timelock timestamp could not be represented.
+    UpgradeTimelockOverflow = 56,
+    /// The emergency pause expiry could not be represented.
+    EmergencyPauseOverflow = 57,
+    /// The member's contribution counters would overflow.
+    ContributionCounterOverflow = 58,
+    /// The member's missed-contribution counters would overflow.
+    MissedCounterOverflow = 59,
+    /// The member's completed-circle counter would overflow.
+    CirclesCompletedOverflow = 60,
+    /// The member's reputation score would overflow.
+    ReputationOverflow = 61,
+    /// The contract's token balance could not be read.
+    BalanceReadFailed = 62,
+    /// The contract's token balance would overflow.
+    BalanceOverflow = 63,
+    /// The expected locked funds would overflow.
+    ExpectedFundsOverflow = 64,
+    /// The contract holds less than the funds owed to members.
+    LockedFundsShortfall = 65,
+    /// The certificate total-saved amount would overflow.
+    CertificateTotalOverflow = 66,
+    /// The certificate contract call failed.
+    CertificateMintFailed = 67,
+    /// The member's token balance could not be read.
+    MemberBalanceReadFailed = 68,
+    /// The member's token balance would overflow.
+    MemberBalanceOverflow = 69,
+    /// The member's token balance is insufficient for the contribution.
+    InsufficientContributionBalance = 70,
+    /// The member's token balance is insufficient for the join contribution.
+    InsufficientJoinBalance = 71,
+    /// The token transfer failed.
+    TokenTransferFailed = 72,
+    /// The token decimals probe failed.
+    TokenDecimalsProbeFailed = 73,
+    /// The token admin probe failed.
+    TokenAdminProbeFailed = 74,
+    /// The token admin does not match the expected issuer.
+    TokenAdminMismatch = 75,
+    /// The payout recipient's balance could not be read.
+    RecipientBalanceReadFailed = 76,
+    /// The payout recipient's balance would overflow.
+    RecipientBalanceOverflow = 77,
+    /// The payout recipient's balance did not increase by the pot.
+    RecipientBalanceMismatch = 78,
+    /// The payout pot is not positive.
+    InvalidPayoutPot = 79,
+    /// The payout pot exceeds the contract's token balance.
+    InsufficientContractBalance = 80,
+    /// The payout pot exceeds the recipient's balance capacity.
+    RecipientBalanceCapacityExceeded = 81,
+    /// The payout pot exceeds the contract's balance capacity.
+    ContractBalanceCapacityExceeded = 82,
+    /// The payout pot exceeds the token's total supply capacity.
+    TokenSupplyCapacityExceeded = 83,
+    /// The payout pot exceeds the token's maximum transferable amount.
+    TokenTransferCapacityExceeded = 84,
+    /// The payout pot exceeds the token's maximum balance.
+    TokenBalanceCapacityExceeded = 85,
+    /// The payout pot exceeds the token's maximum supply.
+    TokenSupplyOverflow = 86,
+    /// The payout pot exceeds the token's maximum balance.
+    TokenBalanceOverflow = 87,
+    /// The payout pot exceeds the token's maximum transfer amount.
+    TokenTransferOverflow = 88,
+    /// The payout pot exceeds the token's maximum mint amount.
+    TokenMintOverflow = 89,
+    /// The payout pot exceeds the token's maximum burn amount.
+    TokenBurnOverflow = 90,
+    /// The payout pot exceeds the token's maximum allowance.
+    TokenAllowanceOverflow = 91,
+    /// The payout pot exceeds the token's maximum approve amount.
+    TokenApproveOverflow = 92,
+    /// The payout pot exceeds the token's maximum transfer-from amount.
+    TokenTransferFromOverflow = 93,
+    /// The payout pot exceeds the token's maximum clawback amount.
+    TokenClawbackOverflow = 94,
+    /// The payout pot exceeds the token's maximum set-authorized amount.
+    TokenSetAuthorizedOverflow = 95,
+    /// The payout pot exceeds the token's maximum set-admin amount.
+    TokenSetAdminOverflow = 96,
+    /// The payout pot exceeds the token's maximum set-issuer amount.
+    TokenSetIssuerOverflow = 97,
+    /// The payout pot exceeds the token's maximum set-contract amount.
+    TokenSetContractOverflow = 98,
+    /// The payout pot exceeds the token's maximum set-fee amount.
+    TokenSetFeeOverflow = 99,
+    /// The payout pot exceeds the token's maximum set-rate amount.
+    TokenSetRateOverflow = 100,
 }
 
 // ─── Storage keys ─────────────────────────────────────────────────────────────
@@ -127,6 +319,10 @@ pub enum DataKey {
     StorageVersion,
     TtlThreshold,
     TtlExtendTo,
+    /// Certificate contract used to mint completion certificates.
+    CertificateContract,
+    /// Circle identifier passed to the certificate contract.
+    CircleId,
 
     // ─── Temporary storage (per-cycle, cleared after completion) ─────────────────
     Contributions(Address, u32), // (member, cycle) → bool
@@ -269,13 +465,13 @@ impl AjoContract {
     ) -> Result<(), Error> {
         Self::extend_instance_ttl(&env);
         if env.storage().instance().has(&DataKey::Admin) {
-            panic!("already initialized");
+            return Err(Error::AlreadyInitialized);
         }
         if max_members < 2 || max_members > 20 {
-            panic!("max_members must be between 2 and 20");
+            return Err(Error::InvalidMaxMembers);
         }
         if contribution_amount <= 0 {
-            panic!("contribution_amount must be positive");
+            return Err(Error::InvalidContributionAmountValue);
         }
         if cycle_interval_secs < MIN_REALISTIC_CYCLE_INTERVAL_SECS
             || cycle_interval_secs > MAX_CYCLE_INTERVAL_SECS
@@ -284,19 +480,19 @@ impl AjoContract {
         }
         // The full pot must be representable.
         if contribution_amount.checked_mul(max_members as i128).is_none() {
-            panic!("contribution_amount too large");
+            return Err(Error::ContributionAmountTooLarge);
         }
 
         // ─── Address validation (issue #47) ───────────────────────────────────
         let this = env.current_contract_address();
         if admin == token {
-            panic!("admin and token must differ");
+            return Err(Error::AdminEqualsToken);
         }
         if admin == this {
-            panic!("admin cannot be the contract itself");
+            return Err(Error::AdminIsContract);
         }
         if token == this {
-            panic!("token cannot be the contract itself");
+            return Err(Error::TokenIsContract);
         }
 
         admin.require_auth();
@@ -339,22 +535,22 @@ impl AjoContract {
         }
         member.require_auth();
 
-        let max_members: u32 = env.storage().instance().get(&DataKey::MaxMembers).expect("not initialized");
-        let mut members: Vec<Address> = env.storage().instance().get(&DataKey::Members).expect("not initialized");
-        let current_cycle: u32 = env.storage().instance().get(&DataKey::CurrentCycle).expect("not initialized");
+        let max_members: u32 = env.storage().instance().get(&DataKey::MaxMembers).ok_or(Error::NotInitialized)?;
+        let mut members: Vec<Address> = env.storage().instance().get(&DataKey::Members).ok_or(Error::NotInitialized)?;
+        let current_cycle: u32 = env.storage().instance().get(&DataKey::CurrentCycle).ok_or(Error::NotInitialized)?;
 
         if current_cycle > 0 {
-            panic!("circle already started");
+            return Err(Error::CircleAlreadyStarted);
         }
         if members.len() >= max_members {
-            panic!("circle is full");
+            return Err(Error::CircleFull);
         }
         if members.contains(&member) {
-            panic!("already a member");
+            return Err(Error::AlreadyMember);
         }
 
-        let token: Address = env.storage().instance().get(&DataKey::Token).expect("not initialized");
-        let amount: i128 = env.storage().instance().get(&DataKey::ContributionAmount).expect("not initialized");
+        let token: Address = env.storage().instance().get(&DataKey::Token).ok_or(Error::NotInitialized)?;
+        let amount: i128 = env.storage().instance().get(&DataKey::ContributionAmount).ok_or(Error::NotInitialized)?;
 
         let token_client = token::Client::new(&env, &token);
         token_client.transfer(&member, &env.current_contract_address(), &amount);
@@ -369,8 +565,8 @@ impl AjoContract {
         env.storage().instance().set(&DataKey::Members, &members);
 
         if members.len() == max_members {
-            let interval: u64 = env.storage().instance().get(&DataKey::CycleIntervalSecs).expect("not initialized");
-            let next_payout = Self::schedule_after(&env, interval);
+            let interval: u64 = env.storage().instance().get(&DataKey::CycleIntervalSecs).ok_or(Error::NotInitialized)?;
+            let next_payout = Self::schedule_after(&env, interval)?;
             env.storage().instance().set(&DataKey::CurrentCycle, &1u32);
             env.storage().instance().set(&DataKey::NextPayoutTime, &next_payout);
             env.events().publish((Symbol::new(&env, "circle_started"),), (max_members, amount));
@@ -397,31 +593,31 @@ impl AjoContract {
         }
         member.require_auth();
 
-        let required: i128 = env.storage().instance().get(&DataKey::ContributionAmount).expect("not initialized");
+        let required: i128 = env.storage().instance().get(&DataKey::ContributionAmount).ok_or(Error::NotInitialized)?;
         if amount != required {
-            panic!("contribution amount must equal required amount");
+            return Err(Error::InvalidContributionAmount);
         }
 
-        let current_cycle: u32 = env.storage().instance().get(&DataKey::CurrentCycle).expect("not initialized");
+        let current_cycle: u32 = env.storage().instance().get(&DataKey::CurrentCycle).ok_or(Error::NotInitialized)?;
         if current_cycle == 0 {
-            panic!("circle not started yet");
+            return Err(Error::CircleNotStarted);
         }
 
-        let members: Vec<Address> = env.storage().instance().get(&DataKey::Members).expect("not initialized");
+        let members: Vec<Address> = env.storage().instance().get(&DataKey::Members).ok_or(Error::NotInitialized)?;
         if !members.contains(&member) {
-            panic!("not a member");
+            return Err(Error::NotAMember);
         }
         // Packed per-member record (issue #447): one read covers the
         // suspension flag and the duplicate-contribution guard.
         let mut stats = Self::member_stats(&env, &member);
         if stats.suspended {
-            panic!("member is suspended");
+            return Err(Error::MemberSuspended);
         }
         if stats.last_cycle == current_cycle {
-            panic!("already contributed this cycle");
+            return Err(Error::AlreadyContributed);
         }
 
-        let token: Address = env.storage().instance().get(&DataKey::Token).expect("not initialized");
+        let token: Address = env.storage().instance().get(&DataKey::Token).ok_or(Error::NotInitialized)?;
 
         // ── Issue #245: validate token issuer ────────────────────────────────
         // Compare the token contract's current admin (issuer) against the
@@ -431,26 +627,32 @@ impl AjoContract {
             .storage()
             .instance()
             .get(&DataKey::ExpectedIssuer)
-            .expect("not initialized");
+            .ok_or(Error::NotInitialized)?;
         let actual_issuer = token::StellarAssetClient::new(&env, &token).admin();
         if actual_issuer != expected_issuer {
-            panic!("InvalidTokenIssuer");
+            return Err(Error::TokenIssuerMismatch);
         }
 
         let token_client = token::Client::new(&env, &token);
         token_client.transfer(&member, &env.current_contract_address(), &amount);
 
-        let next_payout_time: u64 = env.storage().instance().get(&DataKey::NextPayoutTime).expect("not initialized");
+        let next_payout_time: u64 = env.storage().instance().get(&DataKey::NextPayoutTime).ok_or(Error::NotInitialized)?;
         let is_on_time = env.ledger().timestamp() < next_payout_time;
 
         // Single packed write (issue #447): counters, last_cycle and
         // reputation are updated together.
         if is_on_time {
-            stats.on_time_contributions += 1;
+            stats.on_time_contributions = stats
+                .on_time_contributions
+                .checked_add(1)
+                .ok_or(Error::ContributionCounterOverflow)?;
         }
-        stats.total_contributions += 1;
+        stats.total_contributions = stats
+            .total_contributions
+            .checked_add(1)
+            .ok_or(Error::ContributionCounterOverflow)?;
         stats.last_cycle = current_cycle;
-        stats.reputation = Self::compute_reputation(&stats);
+        stats.reputation = Self::compute_reputation(&stats)?;
         Self::store_member_stats(&env, &member, &stats);
 
         env.events().publish(
@@ -477,14 +679,14 @@ impl AjoContract {
         let admin: Address = env.storage().instance().get(&DataKey::Admin).expect("not initialized");
         admin.require_auth();
 
-        let current_cycle: u32 = env.storage().instance().get(&DataKey::CurrentCycle).expect("not initialized");
+        let current_cycle: u32 = env.storage().instance().get(&DataKey::CurrentCycle).ok_or(Error::NotInitialized)?;
         if current_cycle > 0 {
-            panic!("cannot set payout order after circle starts");
+            return Err(Error::CircleAlreadyStarted);
         }
 
-        let max_members: u32 = env.storage().instance().get(&DataKey::MaxMembers).expect("not initialized");
+        let max_members: u32 = env.storage().instance().get(&DataKey::MaxMembers).ok_or(Error::NotInitialized)?;
         if order.len() != max_members {
-            panic!("payout order length must equal max_members");
+            return Err(Error::InvalidPayoutOrderLength);
         }
 
         // ─── Permutation validation (issue #49) ───────────────────────────────
@@ -493,11 +695,11 @@ impl AjoContract {
         let mut seen: u32 = 0; // bitmask; max_members <= 20
         for idx in order.iter() {
             if idx >= max_members {
-                panic!("payout order index out of range");
+                return Err(Error::PayoutOrderIndexOutOfRange);
             }
             let bit = 1u32 << idx;
             if seen & bit != 0 {
-                panic!("payout order contains duplicate index");
+                return Err(Error::DuplicatePayoutOrderIndex);
             }
             seen |= bit;
         }
@@ -524,37 +726,37 @@ impl AjoContract {
         // ─── Reentrancy guard ─────────────────────────────────────────────────
         let locked: bool = env.storage().instance().get(&DataKey::PayoutLock).unwrap_or(false);
         if locked {
-            panic!("payout already in progress");
+            return Err(Error::PayoutInProgress);
         }
         env.storage().instance().set(&DataKey::PayoutLock, &true);
 
-        let admin: Address = env.storage().instance().get(&DataKey::Admin).expect("not initialized");
+        let admin: Address = env.storage().instance().get(&DataKey::Admin).ok_or(Error::NotInitialized)?;
         admin.require_auth();
 
         let completed: bool = env.storage().instance().get(&DataKey::Completed).unwrap_or(false);
         if completed {
-            panic!("circle already completed");
+            return Err(Error::CircleCompleted);
         }
 
-        let current_cycle: u32 = env.storage().instance().get(&DataKey::CurrentCycle).expect("not initialized");
+        let current_cycle: u32 = env.storage().instance().get(&DataKey::CurrentCycle).ok_or(Error::NotInitialized)?;
         if current_cycle == 0 {
-            panic!("circle not started");
+            return Err(Error::CircleNotStarted);
         }
 
-        let next_payout_time: u64 = env.storage().instance().get(&DataKey::NextPayoutTime).expect("not initialized");
+        let next_payout_time: u64 = env.storage().instance().get(&DataKey::NextPayoutTime).ok_or(Error::NotInitialized)?;
         if env.ledger().timestamp() < next_payout_time {
-            panic!("payout time not reached");
+            return Err(Error::PayoutTimeNotReached);
         }
 
-        let members: Vec<Address> = env.storage().instance().get(&DataKey::Members).expect("not initialized");
-        let max_members: u32 = env.storage().instance().get(&DataKey::MaxMembers).expect("not initialized");
+        let members: Vec<Address> = env.storage().instance().get(&DataKey::Members).ok_or(Error::NotInitialized)?;
+        let max_members: u32 = env.storage().instance().get(&DataKey::MaxMembers).ok_or(Error::NotInitialized)?;
 
         for m in members.iter() {
             // Packed per-member record (issue #447) is the contribution flag.
             let paid: bool = Self::member_stats(&env, &m).last_cycle == current_cycle;
             if !paid {
                 env.events().publish((Symbol::new(&env, "member_defaulted"),), (m.clone(), current_cycle));
-                Self::record_missed_contribution(&env, &m, current_cycle);
+                Self::record_missed_contribution(&env, &m, current_cycle)?;
             }
         }
 
@@ -576,15 +778,19 @@ impl AjoContract {
             }
         };
 
-        let recipient_idx = payout_order.get(current_cycle - 1).expect("invalid cycle");
-        let recipient = members.get(recipient_idx).expect("invalid member index");
+        let recipient_idx = payout_order
+            .get(current_cycle - 1)
+            .ok_or(Error::InvalidPayoutRecipient)?;
+        let recipient = members
+            .get(recipient_idx)
+            .ok_or(Error::InvalidPayoutRecipient)?;
 
-        let token: Address = env.storage().instance().get(&DataKey::Token).expect("not initialized");
-        let contribution: i128 = env.storage().instance().get(&DataKey::ContributionAmount).expect("not initialized");
+        let token: Address = env.storage().instance().get(&DataKey::Token).ok_or(Error::NotInitialized)?;
+        let contribution: i128 = env.storage().instance().get(&DataKey::ContributionAmount).ok_or(Error::NotInitialized)?;
         let pot = contribution
             .checked_mul(max_members as i128)
-            .expect("pot overflow");
-        Self::enforce_payout_multisig(&env, current_cycle, pot);
+            .ok_or(Error::PotOverflow)?;
+        Self::enforce_payout_multisig(&env, current_cycle, pot)?;
 
         // ─── Effects before external call ─────────────────────────────────────
         if current_cycle >= max_members {
@@ -593,21 +799,28 @@ impl AjoContract {
             Self::clear_temp_contributions(&env, &members, max_members);
             for member in members.iter() {
                 let mut stats = Self::member_stats(&env, &member);
-                stats.circles_completed += 1;
+                stats.circles_completed = stats
+                    .circles_completed
+                    .checked_add(1)
+                    .ok_or(Error::CirclesCompletedOverflow)?;
                 Self::store_member_stats(&env, &member, &stats);
-                Self::update_reputation(&env, &member);
+                Self::update_reputation(&env, &member)?;
             }
         } else {
-            let interval: u64 = env.storage().instance().get(&DataKey::CycleIntervalSecs).expect("not initialized");
+            let interval: u64 = env.storage().instance().get(&DataKey::CycleIntervalSecs).ok_or(Error::NotInitialized)?;
             env.storage().instance().set(&DataKey::CurrentCycle, &(current_cycle + 1));
-            env.storage().instance().set(&DataKey::NextPayoutTime, &Self::schedule_after(&env, interval));
+            env.storage().instance().set(&DataKey::NextPayoutTime, &Self::schedule_after(&env, interval)?);
         }
 
         // ─── Interaction ──────────────────────────────────────────────────────
         let token_client = token::Client::new(&env, &token);
         let balance_before = token_client.balance(&recipient);
         token_client.transfer(&env.current_contract_address(), &recipient, &pot);
-        if token_client.balance(&recipient) - balance_before != pot {
+        let balance_after = token_client.balance(&recipient);
+        let received = balance_after
+            .checked_sub(balance_before)
+            .ok_or(Error::PayoutAmountMismatch)?;
+        if received != pot {
             return Err(Error::PayoutAmountMismatch);
         }
 
